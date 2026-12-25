@@ -44,8 +44,10 @@ def _read_pdf(file_path):
 def _read_epub(file_path):
     book = epub.read_epub(file_path)
     text = []
-    for item in book.get_items():
-        if item.get_type() == ebooklib.ITEM_DOCUMENT:
+    # The spine is the reading order; the manifest (get_items) can be in any order
+    items = [book.get_item_with_id(item_id) for item_id, _ in book.spine]
+    for item in items or book.get_items():
+        if item is not None and item.get_type() == ebooklib.ITEM_DOCUMENT:
             # Extract HTML content
             soup = BeautifulSoup(item.get_content(), 'html.parser')
             # Get text and clean it up
