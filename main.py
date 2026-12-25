@@ -44,6 +44,15 @@ def main():
         base_name = os.path.splitext(os.path.basename(args.input_file))[0]
         args.output = f"{base_name}_cloned.wav"
 
+    # Check this now: a bad path would only fail after all the audio has been generated
+    output_dir = os.path.dirname(args.output) or "."
+    if not os.path.isdir(output_dir):
+        print(f"Error: Output folder '{output_dir}' not found.")
+        sys.exit(1)
+    if not sf.check_format(os.path.splitext(args.output)[1][1:]):
+        print(f"Error: Can't write '{args.output}'. Use a file name ending in .wav or .flac.")
+        sys.exit(1)
+
     # --- Parse Input Text ---
     print(f"Reading {args.input_file}...")
     try:
