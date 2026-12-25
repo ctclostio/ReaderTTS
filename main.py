@@ -148,9 +148,13 @@ def main():
         print(f"Saving to {args.output}...")
         # Ensure float32 for soundfile compatibility (7B model outputs float16)
         sf.write(args.output, final_wave.astype(np.float32), 24000) # VibeVoice defaults to 24k commonly
+        if len(full_audio) < len(chunks):
+            print(f"Error: Only {len(full_audio)} of {len(chunks)} chunks were generated; the saved audio is incomplete.")
+            sys.exit(1)
         print("Done!")
     else:
         print("No audio generated.")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
