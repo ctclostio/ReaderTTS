@@ -7,6 +7,13 @@ from bs4 import BeautifulSoup
 import re
 import textwrap
 
+_BLOCK_TAGS = [
+    'title', 'body', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'pre',
+    'blockquote', 'section', 'article', 'header', 'footer', 'main', 'nav', 'aside',
+    'figure', 'figcaption', 'ul', 'ol', 'li', 'dl', 'dt', 'dd',
+    'table', 'caption', 'tr', 'th', 'td',
+]
+
 def parse_text(file_path):
     """
     Parses the input file based on its extension and returns the text content.
@@ -50,8 +57,13 @@ def _read_epub(file_path):
         if item is not None and item.get_type() == ebooklib.ITEM_DOCUMENT:
             # Extract HTML content
             soup = BeautifulSoup(item.get_content(), 'html.parser')
-            # Get text and clean it up
-            content = soup.get_text(separator='\n')
+            # Break the text at block tags only: inline tags can sit inside a word or sentence
+            for br in soup.find_all('br'):
+                br.insert_before('\n')
+            for tag in soup.find_all(_BLOCK_TAGS):
+                tag.insert_before('\n\n')
+                tag.insert_after('\n\n')
+            content = soup.get_text()
             text.append(content)
     return "\n".join(text)
 
