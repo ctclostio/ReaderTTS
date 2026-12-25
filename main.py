@@ -56,6 +56,9 @@ def main():
     print("Chunking text...")
     chunks = chunk_text(full_text, max_chars=400) # VibeVoice might handle longer, but 400 safe
     print(f"Created {len(chunks)} chunks.")
+    if not chunks:
+        print(f"Error: No text found in '{args.input_file}' (a scanned PDF has no text to read).")
+        sys.exit(1)
 
     # --- Handle Reference Audio ---
     # Supports passing a directory of clips
