@@ -1,3 +1,4 @@
+import codecs
 import os
 import pypdf
 import ebooklib
@@ -23,7 +24,11 @@ def parse_text(file_path):
         raise ValueError(f"Unsupported file extension: {ext}")
 
 def _read_txt(file_path):
-    with open(file_path, 'r', encoding='utf-8') as f:
+    # Notepad and PowerShell 5's ">" can write UTF-16; both mark it with a BOM
+    with open(file_path, 'rb') as f:
+        is_utf16 = f.read(2) in (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
+    # utf-8-sig also reads plain UTF-8, and drops the BOM if there is one
+    with open(file_path, 'r', encoding='utf-16' if is_utf16 else 'utf-8-sig') as f:
         return f.read()
 
 def _read_pdf(file_path):
