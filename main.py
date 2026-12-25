@@ -15,7 +15,7 @@ from text_parser import parse_text, chunk_text
 def main():
     parser = argparse.ArgumentParser(description="AI Input Audio Book Reader (VibeVoice)")
     parser.add_argument("input_file", help="Path to the input text/pdf/epub file")
-    parser.add_argument("--output", "-o", help="Output audio file path. Defaults to input name + .wav")
+    parser.add_argument("--output", "-o", help="Output audio file path. Defaults to <input name>_cloned.wav in the current folder")
     parser.add_argument("--ref_audio", "-r", required=True, help="Reference audio file (wav/mp3) for voice cloning (5-15s recommended)")
     parser.add_argument("--ref_text", "-t", default="", help="Transcript of the reference audio (optional)")
     parser.add_argument("--engine", "-e", default="vibevoice", choices=["vibevoice"], help="TTS Engine to use: 'vibevoice'")
