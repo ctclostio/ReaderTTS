@@ -51,4 +51,4 @@ python main.py <INPUT_TEXT_FILE> --ref_audio SampleAudio/Exact_Reference --engin
 ## 5. Directory Structure
 - `AudioTools/`: Scripts for sourcing audio.
 - `SampleAudio/`: Stores reference material.
-- `legacy_tts_tools/`: Archive of old F5-TTS/XTTS engines and scripts.
+- `legacy_tts_tools/`: Archive of old F5-TTS/XTTS engines and scripts (local only: git-ignored, not in this repository).
