@@ -15,7 +15,7 @@ from text_parser import parse_text, chunk_text
 def main():
     parser = argparse.ArgumentParser(description="AI Input Audio Book Reader (VibeVoice)")
     parser.add_argument("input_file", help="Path to the input text/pdf/epub file")
-    parser.add_argument("--output", "-o", help="Output audio file path. Defaults to input name + .wav")
+    parser.add_argument("--output", "-o", help="Output audio file path. Defaults to <input name>_cloned.wav in the current folder")
     parser.add_argument("--ref_audio", "-r", required=True, help="Reference audio file (wav/mp3) for voice cloning (5-15s recommended)")
     parser.add_argument("--ref_text", "-t", default="", help="Transcript of the reference audio (optional)")
     parser.add_argument("--engine", "-e", default="vibevoice", choices=["vibevoice"], help="TTS Engine to use: 'vibevoice'")
@@ -44,6 +44,15 @@ def main():
         base_name = os.path.splitext(os.path.basename(args.input_file))[0]
         args.output = f"{base_name}_cloned.wav"
 
+    # Check this now: a bad path would only fail after all the audio has been generated
+    output_dir = os.path.dirname(args.output) or "."
+    if not os.path.isdir(output_dir):
+        print(f"Error: Output folder '{output_dir}' not found.")
+        sys.exit(1)
+    if not sf.check_format(os.path.splitext(args.output)[1][1:]):
+        print(f"Error: Can't write '{args.output}'. Use a file name ending in .wav or .flac.")
+        sys.exit(1)
+
     # --- Parse Input Text ---
     print(f"Reading {args.input_file}...")
     try:
@@ -56,6 +65,9 @@ def main():
     print("Chunking text...")
     chunks = chunk_text(full_text, max_chars=400) # VibeVoice might handle longer, but 400 safe
     print(f"Created {len(chunks)} chunks.")
+    if not chunks:
+        print(f"Error: No text found in '{args.input_file}' (a scanned PDF has no text to read).")
+        sys.exit(1)
 
     # --- Handle Reference Audio ---
     # Supports passing a directory of clips
@@ -136,9 +148,13 @@ def main():
         print(f"Saving to {args.output}...")
         # Ensure float32 for soundfile compatibility (7B model outputs float16)
         sf.write(args.output, final_wave.astype(np.float32), 24000) # VibeVoice defaults to 24k commonly
+        if len(full_audio) < len(chunks):
+            print(f"Error: Only {len(full_audio)} of {len(chunks)} chunks were generated; the saved audio is incomplete.")
+            sys.exit(1)
         print("Done!")
     else:
         print("No audio generated.")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
